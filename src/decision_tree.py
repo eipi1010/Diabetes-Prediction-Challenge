@@ -36,9 +36,11 @@ def split_qualitative(X: pd.DataFrame, y: pd.Series, split, feature):
 
     
 def buildtree(X : pd.DataFrame, y: pd.Series, depth=0):
-    if depth > 0:
-        return None
-
+    if depth > 3 or len(y.unique()) == 1:
+        leaf = Node()
+        leaf.value = y.mode()[0]
+        return leaf
+    
     information_gain, threshold, feature = optimal_threshold(X, y)
 
     node = Node()

@@ -32,6 +32,7 @@ def qualitative_max_info_gain(X: pd.Series, y: pd.Series) -> int:
     right_max: list = []
     information_max: float = 0
     unique_values: np.array = X.unique()
+    split_max = [unique_values, []]
     unique_split : list[list[int]] = possible_splits(len(unique_values))
     for i in range(len(unique_split)):
         left: list[str] = []
