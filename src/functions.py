@@ -26,20 +26,6 @@ def possible_splits(n, l=None, res=None):
     return res
 
 
-def split(X, y, threshold):
-    left_X, left_y = [] , []
-    right_X, right_y = [] , []
-
-    for i in range(len(X)):
-        if X[i] > threshold:
-            right_X.append(X[i])
-            right_y.append(y[i])
-        else:
-            left_X.append(X[i])
-            right_y.append(y[i])
-
-    return left_X, left_y, right_X, right_y
-
 # Calculates the optimal split for a maximal information gain in a feature that is qualitative
 def qualitative_max_info_gain(X: pd.Series, y: pd.Series) -> int:
     left_max: list = []
@@ -69,6 +55,7 @@ def qualitative_max_info_gain(X: pd.Series, y: pd.Series) -> int:
 def quantitative_max_info_gain(X: pd.Series, y: pd.Series) -> int:
     thresholds: np.array = X.unique()
     threshold_max = thresholds[0]
+
     information_max: float = 0
     for threshold in thresholds:
         left_y = y[X <= threshold]
@@ -108,11 +95,10 @@ def information_gain(parent_y: pd.Series, left_y: pd.Series, right_y: pd.Series)
     return information_gain
 
 
-def optimal_threshold(data:pd.DataFrame) -> tuple[float, float, str]:
+def optimal_threshold(data:pd.DataFrame, y:pd.Series) -> tuple[float, float, str]:
 
     cat_cols:list = []
     con_cols:list = []
-    y = data['diagnosed_diabetes']
 
     for i in range(1, len(data.axes[1])-1):
         if (data[data.axes[1][i]]).dtype == object:
@@ -158,8 +144,6 @@ def optimal_threshold(data:pd.DataFrame) -> tuple[float, float, str]:
             f"Testing Threshold: {threshold} ")
         '''
 
-
-        
     return information_max, threshold_max, feature_max
 
 
