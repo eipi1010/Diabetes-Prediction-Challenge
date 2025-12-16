@@ -41,11 +41,11 @@ def split(X, y, threshold):
     return left_X, left_y, right_X, right_y
 
 # Calculates the optimal split for a maximal information gain in a feature that is qualitative
-def qualitative_max_info_gain(X: pd.Series([str]), y: pd.Series([int])) -> int:
+def qualitative_max_info_gain(X: pd.Series, y: pd.Series) -> int:
     left_max: list = []
     right_max: list = []
     information_max: float = 0
-    unique_values: np.array([str]) = X.unique()
+    unique_values: np.array = X.unique()
     unique_split : list[list[int]] = possible_splits(len(unique_values))
     for i in range(len(unique_split)):
         left: list[str] = []
@@ -55,8 +55,8 @@ def qualitative_max_info_gain(X: pd.Series([str]), y: pd.Series([int])) -> int:
                 right.append(unique_values[j])
             else:
                 left.append(unique_values[j])
-            right_y: pd.Series([int]) = y[X.isin(right)]
-            left_y: pd.Series([int]) = y[X.isin(left)]
+            right_y: pd.Series = y[X.isin(right)]
+            left_y: pd.Series = y[X.isin(left)]
             ig:float = information_gain(y, left_y, right_y)
             
             if information_max < ig:
@@ -66,8 +66,8 @@ def qualitative_max_info_gain(X: pd.Series([str]), y: pd.Series([int])) -> int:
     return information_max, split_max,
 
 # Calculates the optimal split for a maximal information gain in a feature that is quantitative
-def quantitative_max_info_gain(X: pd.Series([int]), y: pd.Series([int])) -> int:
-    thresholds: np.array([int]) = X.unique()
+def quantitative_max_info_gain(X: pd.Series, y: pd.Series) -> int:
+    thresholds: np.array = X.unique()
     threshold_max = thresholds[0]
     information_max: float = 0
     for threshold in thresholds:
@@ -82,7 +82,7 @@ def quantitative_max_info_gain(X: pd.Series([int]), y: pd.Series([int])) -> int:
     return information_max, threshold_max
 
 
-def information_gain(parent_y: pd.Series([int]), left_y: pd.Series([int]), right_y: pd.Series([int])) -> float:
+def information_gain(parent_y: pd.Series, left_y: pd.Series, right_y: pd.Series) -> float:
     
     parent_length: int = len(parent_y)
     parent_positive: int = parent_y.sum()
@@ -108,7 +108,7 @@ def information_gain(parent_y: pd.Series([int]), left_y: pd.Series([int]), right
     return information_gain
 
 
-def optimal_threshold_one(data:pd.DataFrame()) -> [float, float, str]:
+def optimal_threshold(data:pd.DataFrame) -> tuple[float, float, str]:
 
     cat_cols:list = []
     con_cols:list = []
