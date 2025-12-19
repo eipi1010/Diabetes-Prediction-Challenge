@@ -1,5 +1,20 @@
 from functions import *
 
+class InternalNode:
+    def __init__(
+            self,
+            feature: str,
+            threshold: int|float|list[list[str],list[str]],
+            left: "InternalNode",
+            right: "InternalNode",
+    ) -> None:
+        self.feature = feature
+        self.threshold = threshold
+        self.left = left
+        self.right = right
+    
+    def is_categorical(self.threshold:)
+
 
 
 class Node:
