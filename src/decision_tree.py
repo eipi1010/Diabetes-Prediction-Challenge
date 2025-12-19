@@ -1,16 +1,18 @@
-from functions import *
+from tree_utils import *
 from typing import Literal, Union, List
 
 class InternalNode:
     def __init__(
             self,
-            feature: str,
             threshold: Union[int,float,list[list[str]]],
-            left: "InternalNode",
-            right: "InternalNode",
+            feature: str,
+            data: pd.DataFrame,
+            left: Union["InternalNode", "LeafNode"] = None,
+            right: Union["InternalNode", "LeafNode"] = None,
     ) -> None:
-        self.feature = feature
         self.threshold = threshold
+        self.feature = feature
+        self.data = data
         self.left = left
         self.right = right
     
@@ -24,22 +26,68 @@ class LeafNode:
     ) -> None:
         LeafNode.value = value
 
+class DecisionTree:
+    def __init__(
+            self,
+            X_train: pd.DataFrame,
+            y_train: pd.Series,
+    ) -> None:
+        self.X_train = X_train
+        self.y_train = y_train
+        self.root = None
+   
+    def buildtree(self, X_train: pd.DataFrame, y_train: pd.Series, node: Union["InternalNode", "LeafNode"] = None) -> "DecisionTree":
+        info_gain, optimal_threshold, optimal_feature = optimal_split(X_train, y_train)
+
+        if info_gain < 0.2 or len(y_train.unique()) == 1:
+            majority = y_train.mode()[0]
+            node = LeafNode(
+                value = majority
+            )
+            return node
+        
+        print(info_gain, optimal_threshold, optimal_feature)
+
+        node = InternalNode(
+            threshold = optimal_threshold,
+            feature = optimal_feature,
+            data = X_train
+        )
+        if node.is_categorical():
+            X_train_left, y_train_left, X_train_right, y_train_right = split_qualitative(X_train, y_train, optimal_threshold, optimal_feature)
+        else:
+            X_train_left, y_train_left, X_train_right, y_train_right = split_quantitative(X_train, y_train, optimal_threshold, optimal_feature)
+
+        node.left = self.buildtree(X_train_left, y_train_left)
+        node.right = self.buildtree(X_train_right, y_train_right)
+
+        return node
+    
+    def drawtree(self, node: Union["InternalNode", "LeafNode"] = None) -> None:
+        if node is None:
+            node = self.root()
+        
+        if isinstance(node, InternalNode):
+            print(node.feature, node.threshold)
+            self.drawtree(node.left)
+            self.drawtree(node.right)
+
+        elif isinstance(node, LeafNode):
+            print(node.value)
+            return
+        
 
 
 
 
 
-class Node:
-    def __init__(self, feature=None, threshold=None, left=None, right=None, prediction=None, value=None):
-        self.feature = feature
-        self.threshold = threshold
-        self.left = left
-        self.right = right
-        self.prediction = prediction
-        self.value = value
 
-    def is_not_leaf(self):
-        return self.value is None
+
+
+
+
+
+
 
 def split_quantitative(X: pd.DataFrame, y, threshold, feature):
     mask_left = X[feature] <= threshold

@@ -96,7 +96,7 @@ def information_gain(parent_y: pd.Series, left_y: pd.Series, right_y: pd.Series)
     return information_gain
 
 
-def optimal_threshold(data:pd.DataFrame, y:pd.Series) -> tuple[float, float, str]:
+def optimal_split(data:pd.DataFrame, y:pd.Series) -> tuple[float, float, str]:
 
     cat_cols:list = []
     con_cols:list = []
