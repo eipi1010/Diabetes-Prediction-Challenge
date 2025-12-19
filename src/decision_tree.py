@@ -1,10 +1,11 @@
 from functions import *
+from typing import Literal, Union, List
 
 class InternalNode:
     def __init__(
             self,
             feature: str,
-            threshold: int|float|list[list[str],list[str]],
+            threshold: Union[int,float,list[list[str]]],
             left: "InternalNode",
             right: "InternalNode",
     ) -> None:
@@ -13,7 +14,18 @@ class InternalNode:
         self.left = left
         self.right = right
     
-    def is_categorical(self.threshold:)
+    def is_categorical(self) -> bool:
+        return isinstance(self.threshold, (list))
+
+class LeafNode:
+    def __init__(
+            self,
+            value: Literal[0, 1],
+    ) -> None:
+        LeafNode.value = value
+
+
+
 
 
 
