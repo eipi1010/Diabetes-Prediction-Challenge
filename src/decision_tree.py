@@ -6,13 +6,11 @@ class InternalNode:
             self,
             threshold: Union[int,float,list[list[str]]],
             feature: str,
-            data: pd.DataFrame,
             left: Union["InternalNode", "LeafNode"] = None,
             right: Union["InternalNode", "LeafNode"] = None,
     ) -> None:
         self.threshold = threshold
         self.feature = feature
-        self.data = data
         self.left = left
         self.right = right
     
@@ -36,37 +34,40 @@ class DecisionTree:
         self.y_train = y_train
         self.root = None
    
-    def buildtree(self, X_train: pd.DataFrame, y_train: pd.Series, node: Union["InternalNode", "LeafNode"] = None) -> "DecisionTree":
+    def buildtree(self, X_train: pd.DataFrame, y_train: pd.Series, is_RootNode: bool = True) -> Union[LeafNode, InternalNode]:
         info_gain, optimal_threshold, optimal_feature = optimal_split(X_train, y_train)
 
-        if info_gain < 0.2 or len(y_train.unique()) == 1:
+        if info_gain < 0.1 or len(y_train.unique()) == 1:
             majority = y_train.mode()[0]
             node = LeafNode(
                 value = majority
             )
+            if is_RootNode:
+                self.root = node
             return node
         
-        print(info_gain, optimal_threshold, optimal_feature)
-
         node = InternalNode(
             threshold = optimal_threshold,
             feature = optimal_feature,
-            data = X_train
         )
+
+        if is_RootNode:
+            self.root = node
+
         if node.is_categorical():
             X_train_left, y_train_left, X_train_right, y_train_right = split_qualitative(X_train, y_train, optimal_threshold, optimal_feature)
         else:
             X_train_left, y_train_left, X_train_right, y_train_right = split_quantitative(X_train, y_train, optimal_threshold, optimal_feature)
 
-        node.left = self.buildtree(X_train_left, y_train_left)
-        node.right = self.buildtree(X_train_right, y_train_right)
+        node.left = self.buildtree(X_train_left, y_train_left, False)
+        node.right = self.buildtree(X_train_right, y_train_right, False)
 
         return node
     
     def drawtree(self, node: Union["InternalNode", "LeafNode"] = None) -> None:
         if node is None:
-            node = self.root()
-        
+            node = self.root
+
         if isinstance(node, InternalNode):
             print(node.feature, node.threshold)
             self.drawtree(node.left)
@@ -141,7 +142,7 @@ def buildtree(X : pd.DataFrame, y: pd.Series, depth=0):
 
     return node
 
-def walktree(test_X: pd.Series, id_X: pd.Series, tree:Node) -> pd.Series:
+def walktree(test_X: pd.Series, id_X: pd.Series, tree) -> pd.Series:
 
     result: list[list[int, int]] = []
     for i in range(len(id_X)):
