@@ -119,14 +119,6 @@ def optimal_split(data:pd.DataFrame, y:pd.Series) -> tuple[float, float, str]:
             threshold_max = threshold
             information_max = information_gain
             feature_max = feature
-        '''
-
-        
-        print( 
-            f"Feature name: {feature:<40} "
-            f"Testing Threshold: {threshold:<20} "
-            f"Information Gain: {information_gain}")
-        '''
 
     for feature in cat_cols:
         feature_data = data[feature]
@@ -136,16 +128,31 @@ def optimal_split(data:pd.DataFrame, y:pd.Series) -> tuple[float, float, str]:
             threshold_max = threshold
             information_max = information_gain
             feature_max = feature
-        '''
-
-        
-        print( 
-            f"\nFeature name: {feature:<40} \n"
-            f"Information Gain: {information_gain}"
-            f"Testing Threshold: {threshold} ")
-        '''
 
     return information_max, threshold_max, feature_max
+
+def split_quantitative(X: pd.DataFrame, y, threshold, feature):
+    mask_left = X[feature] <= threshold
+    mask_right = X[feature] > threshold
+
+    left_X  = X[mask_left]
+    right_X = X[mask_right]
+
+    left_y  = y[mask_left]
+    right_y = y[mask_right]
+
+    return left_X, left_y, right_X, right_y
+
+def split_qualitative(X: pd.DataFrame, y: pd.Series, split, feature):
+    mask_left  = X[feature].isin(split[0])
+    mask_right = X[feature].isin(split[1])
+
+    left_X  = X[mask_left]
+    left_y  = y[mask_left]
+    right_X = X[mask_right]
+    right_y = y[mask_right]
+
+    return left_X, left_y, right_X, right_y
 
 
         
