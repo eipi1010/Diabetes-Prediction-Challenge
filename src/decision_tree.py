@@ -22,7 +22,7 @@ class LeafNode:
             self,
             value: Literal[0, 1],
     ) -> None:
-        LeafNode.value = value
+        self.value = value
 
 class DecisionTree:
     def __init__(
@@ -64,6 +64,29 @@ class DecisionTree:
 
         return node
     
+    def walktree(self, X_test: pd.DataFrame, id_ref:str) -> list[list[int]]:
+        predictions: list[list[int]] = []
+        for _, row in X_test.iterrows():
+            print("yes")
+            node: Union["InternalNode", "LeafNode"] = self.root
+            while isinstance(node, InternalNode):
+                
+
+                print("IM SPLITTING")
+                if isinstance(node.threshold, (int,float)):
+                    if row[node.feature] <= node.threshold:
+                        node = node.left
+                    elif row[node.feature] > node.threshold:
+                        node = node.right
+                elif isinstance(node.threshold, list):
+                    print(type(row))
+                    if row.loc[node.feature] in node.threshold[0]:
+                        node = node.left
+                    elif row.loc[node.feature] in node.threshold[1]:
+                        node = node.right
+            predictions.append([row[id_ref], node.value])
+        return predictions
+
     def drawtree(self, node: Union["InternalNode", "LeafNode"] = None) -> None:
         if node is None:
             node = self.root
