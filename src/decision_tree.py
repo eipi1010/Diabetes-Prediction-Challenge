@@ -56,7 +56,7 @@ class DecisionTree:
         info_gain, optimal_threshold, optimal_feature = optimal_split(X_train, y_train)
 
         if info_gain < 0.1 or len(y_train.unique()) == 1:
-            majority = y_train.mode()[0]
+            majority = y_train.mode()[0]/len(y_train)
             node = LeafNode(
                 value = majority
             )
@@ -80,14 +80,14 @@ class DecisionTree:
         X_train_left, y_train_left, X_train_right, y_train_right = train_list
 
         if len(y_train_left) == 0:
-            majority = y_train_right.mode()[0]
+            majority = y_train_right.mode()[0]/len(y_train_right)
             node = LeafNode(
                 value = majority
             )
             return node
         
         elif len(y_train_right) == 0:
-            majoritiy = y_train_left.mode()[0]
+            majority = y_train_left.mode()[0]/len(y_train_left)
             node = LeafNode(
                 value = majority
             )
@@ -115,7 +115,7 @@ class DecisionTree:
                         node = node.right
                 else:
                     raise ValueError(f"node.threshold: {node.threshold} is of unidentifiable type: {type(node.threshold)}")
-            predictions.append([row[id_ref], int(node.value)])
+            predictions.append([row[id_ref], node.value])
 
 
         return predictions
